@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>해양사고 현황 대시보드</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --primary: #116d8f;
+      --primary-dark: #0d536d;
+      --accent: #d94f30;
+      --highlight: #fff2b8;
+      --shadow: 0 14px 36px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      padding: 10px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .summary {
+      min-width: 220px;
+      padding: 18px 20px;
+      background: var(--primary-dark);
+      color: #ffffff;
+      border-radius: 8px;
+      text-align: right;
+      box-shadow: var(--shadow);
+    }
+
+    .summary span {
+      display: block;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .summary strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    select:focus,
+    input:focus {
+      outline: 3px solid rgba(17, 109, 143, 0.18);
+      border-color: var(--primary);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .year-pill {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(17, 109, 143, 0.1);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: #eef3f8;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tfoot td {
+      border-top: 2px solid var(--primary);
+      border-bottom: 0;
+      background: #f8fbfd;
+      font-weight: 800;
+    }
+
+    .all-years tbody tr {
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .all-years tbody tr.highlight {
+      background: var(--highlight);
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .notice {
+      margin: 0;
+      padding: 0 20px 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        padding: 20px;
+      }
+
+      header,
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        display: block;
+      }
+
+      .summary {
+        margin-top: 18px;
+        text-align: left;
+      }
+
+      .controls,
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="shell">
+      <header>
+        <div>
+          <h1>해양사고 현황 대시보드</h1>
+          <p class="subtitle">1998년부터 2012년까지의 사고 유형별 발생 건수</p>
+        </div>
+        <div class="summary" aria-live="polite">
+          <span>선택 연도 총 사고 건수</span>
+          <strong id="selectedTotal">0</strong>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div class="control">
+          <label for="yearSelect">연도 선택</label>
+          <select id="yearSelect"></select>
+        </div>
+        <div class="control">
+          <label for="yearSearch">연도 검색</label>
+          <input id="yearSearch" type="search" inputmode="numeric" placeholder="예: 2011" maxlength="4">
+        </div>
+      </div>
+
+      <main>
+        <section>
+          <div class="section-head">
+            <h2>사고유형별 건수</h2>
+            <span class="year-pill" id="selectedYearLabel">-</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>사고유형</th>
+                  <th>건수</th>
+                </tr>
+              </thead>
+              <tbody id="typeTableBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td>총계</td>
+                  <td id="typeTableTotal">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section class="all-years">
+          <div class="section-head">
+            <h2>연도별 총계</h2>
+            <span class="year-pill">전체</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>연도</th>
+                  <th>총계</th>
+                </tr>
+              </thead>
+              <tbody id="yearTableBody"></tbody>
+            </table>
+          </div>
+          <p class="notice" id="searchNotice">연도를 입력하면 해당 행이 강조됩니다.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const marine_accidents_1998_2012_cp949_csv = [
+      ["연도", "총계", "충돌", "접촉", "좌초", "전복", "화재폭발", "침몰", "기관손상"],
+      [1998, 772, 147, 5, 77, 14, 60, 84, 242],
+      [1999, 849, 173, 2, 68, 27, 67, 90, 269],
+      [2000, 634, 130, 11, 58, 19, 48, 63, 196],
+      [2001, 610, 141, 15, 60, 21, 62, 72, 135],
+      [2002, 557, 184, 13, 58, 29, 42, 55, 110],
+      [2003, 531, 182, 9, 65, 22, 53, 50, 57],
+      [2004, 804, 210, 12, 75, 35, 57, 69, 147],
+      [2005, 658, 172, 10, 46, 22, 71, 45, 166],
+      [2006, 657, 167, 17, 66, 16, 41, 25, 195],
+      [2007, 566, 148, 9, 39, 21, 37, 19, 185],
+      [2008, 480, 125, 15, 32, 8, 25, 18, 145],
+      [2009, 723, 160, 10, 43, 18, 34, 22, 253],
+      [2010, 737, 174, 22, 64, 17, 25, 22, 236],
+      [2011, 946, 208, 23, 64, 38, 57, 27, 261],
+      [2012, 726, 157, 21, 53, 25, 55, 26, 178]
+    ];
+
+    const headers = marine_accidents_1998_2012_cp949_csv[0];
+    const data = marine_accidents_1998_2012_cp949_csv.slice(1).map((row) => {
+      return headers.reduce((record, header, index) => {
+        record[header] = row[index];
+        return record;
+      }, {});
+    });
+
+    const yearSelect = document.getElementById("yearSelect");
+    const yearSearch = document.getElementById("yearSearch");
+    const selectedTotal = document.getElementById("selectedTotal");
+    const selectedYearLabel = document.getElementById("selectedYearLabel");
+    const typeTableBody = document.getElementById("typeTableBody");
+    const typeTableTotal = document.getElementById("typeTableTotal");
+    const yearTableBody = document.getElementById("yearTableBody");
+    const searchNotice = document.getElementById("searchNotice");
+
+    function formatNumber(value) {
+      return Number(value).toLocaleString("ko-KR");
+    }
+
+    function renderYearOptions() {
+      data.forEach((record) => {
+        const option = document.createElement("option");
+        option.value = record["연도"];
+        option.textContent = record["연도"];
+        yearSelect.appendChild(option);
+      });
+    }
+
+    function renderSelectedYear(year) {
+      const record = data.find((item) => String(item["연도"]) === String(year));
+      if (!record) {
+        return;
+      }
+
+      const accidentTypes = headers.slice(2);
+      typeTableBody.innerHTML = accidentTypes.map((type) => {
+        return `<tr><td>${type}</td><td>${formatNumber(record[type])}</td></tr>`;
+      }).join("");
+
+      selectedTotal.textContent = formatNumber(record["총계"]);
+      typeTableTotal.textContent = formatNumber(record["총계"]);
+      selectedYearLabel.textContent = `${record["연도"]}년`;
+    }
+
+    function renderYearTable() {
+      yearTableBody.innerHTML = data.map((record) => {
+        return `<tr data-year="${record["연도"]}"><td>${record["연도"]}</td><td>${formatNumber(record["총계"])}</td></tr>`;
+      }).join("");
+    }
+
+    function highlightSearchYear() {
+      const keyword = yearSearch.value.trim();
+      let matched = false;
+
+      document.querySelectorAll("#yearTableBody tr").forEach((row) => {
+        const isMatch = keyword !== "" && row.dataset.year === keyword;
+        row.classList.toggle("highlight", isMatch);
+        if (isMatch) {
+          matched = true;
+          row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      });
+
+      if (keyword === "") {
+        searchNotice.textContent = "연도를 입력하면 해당 행이 강조됩니다.";
+      } else if (matched) {
+        searchNotice.textContent = `${keyword}년 행이 강조되었습니다.`;
+      } else {
+        searchNotice.textContent = `${keyword}년 데이터가 없습니다.`;
+      }
+    }
+
+    renderYearOptions();
+    renderYearTable();
+    renderSelectedYear(data[0]["연도"]);
+
+    yearSelect.addEventListener("change", (event) => {
+      renderSelectedYear(event.target.value);
+    });
+
+    yearSearch.addEventListener("input", highlightSearchYear);
+  </script>
+</body>
+</html>
